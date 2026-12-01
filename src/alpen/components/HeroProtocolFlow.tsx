@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, ExternalLink, Flame, Layers, Shield, Wallet } from 'lucide-react';
+import { ArrowRight, Check, Copy, ExternalLink, Flame, Layers, Shield, Wallet } from 'lucide-react';
 import { AnimatedNumber } from './AnimatedNumber';
 import { PROTOCOL_LINKS, TOKEN_ADDRESS, isConfiguredAddress } from '../config/protocolConfig';
 
@@ -35,8 +35,21 @@ export function HeroProtocolFlow({
 }: HeroProtocolFlowProps) {
   const prefersReduced = useReducedMotion();
   const [flowMode, setFlowMode] = useState<'general' | 'montra'>('general');
+  const [copiedCa, setCopiedCa] = useState(false);
 
   const isMontraFlow = flowMode === 'montra';
+  const alpenCa = isConfiguredAddress(TOKEN_ADDRESS) ? TOKEN_ADDRESS : null;
+
+  const copyAlpenCa = async () => {
+    if (!alpenCa) return;
+    try {
+      await navigator.clipboard.writeText(alpenCa);
+      setCopiedCa(true);
+      setTimeout(() => setCopiedCa(false), 1600);
+    } catch {
+      setCopiedCa(false);
+    }
+  };
 
   return (
     <section id="overview" className="space-y-10 pt-6 pb-4">
@@ -55,11 +68,22 @@ export function HeroProtocolFlow({
               swap fee discounts, pull-claim WHYPE and USDC rebates, and power automated buyback-and-burn loops without
               double-taxing 3/3 Montra pairs.
             </p>
-            <div className="inline-flex items-center gap-3 mt-1 px-4 py-2.5 rounded-lg border border-zinc-800 bg-zinc-900/60">
-              <span className="text-xs font-medium text-zinc-400">ALPEN</span>
-              <span className="text-base sm:text-lg font-mono font-semibold text-zinc-100 tracking-wide">
-                {isConfiguredAddress(TOKEN_ADDRESS) ? TOKEN_ADDRESS : 'N/A'}
-              </span>
+            <div className="mt-1 rounded-lg border border-zinc-800 bg-zinc-900/70 px-4 py-3 space-y-1.5 max-w-md">
+              <div className="text-xs text-zinc-500">Alpen contract address</div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-base sm:text-lg font-mono font-semibold text-zinc-100 tracking-wide truncate">
+                  {alpenCa ?? 'N/A'}
+                </span>
+                <button
+                  type="button"
+                  onClick={copyAlpenCa}
+                  disabled={!alpenCa}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-md transition-colors shrink-0 cursor-pointer"
+                >
+                  {copiedCa ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedCa ? 'Copied' : 'Copy'}</span>
+                </button>
+              </div>
             </div>
           </div>
 
