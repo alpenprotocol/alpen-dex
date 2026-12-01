@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, ExternalLink, Flame, Layers, Shield, Wallet } from 'lucide-react';
 import { AnimatedNumber } from './AnimatedNumber';
-import { PROTOCOL_LINKS } from '../config/protocolConfig';
+import { PROTOCOL_LINKS, TOKEN_ADDRESS, isConfiguredAddress } from '../config/protocolConfig';
 
 interface HeroProtocolFlowProps {
   totalVolumeUsd: number | null;
@@ -55,6 +55,12 @@ export function HeroProtocolFlow({
               swap fee discounts, pull-claim WHYPE and USDC rebates, and power automated buyback-and-burn loops without
               double-taxing 3/3 Montra pairs.
             </p>
+            <div className="flex items-center gap-2 text-xs font-mono">
+              <span className="text-zinc-500">ALPEN</span>
+              <span className="text-zinc-300">
+                {isConfiguredAddress(TOKEN_ADDRESS) ? TOKEN_ADDRESS : 'N/A'}
+              </span>
+            </div>
           </div>
 
           {/* 2D Animated Mountain Crest & Alpen Emblem */}
