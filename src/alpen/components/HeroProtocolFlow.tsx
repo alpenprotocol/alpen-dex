@@ -55,7 +55,7 @@ export function HeroProtocolFlow({
     <section id="overview" className="space-y-10 pt-6 pb-4">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         {/* Left: Editorial Hero Statement */}
-        <div className="lg:col-span-5 flex flex-col justify-between space-y-6 py-2">
+        <div className="lg:col-span-5 flex flex-col justify-between space-y-6 py-2 rounded-2xl bg-[#05080A]/75 backdrop-blur-sm px-5 py-6 border border-white/5">
           <div className="space-y-4">
             <div className="text-xs font-mono tracking-wider text-emerald-400">
               Elysium L2 · Native HYPE · Montra 3/3 Compatible
@@ -63,14 +63,14 @@ export function HeroProtocolFlow({
             <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.12] text-zinc-50 text-balance">
               Transparent router. Real-yield cashback.
             </h1>
-            <p className="text-[15px] leading-relaxed text-zinc-400 max-w-xl">
+            <p className="text-[15px] leading-relaxed text-zinc-200 max-w-xl">
               Every swap on Elysium L2 should account for where fees go before liquidity is touched. Alpen routes trades
               through a non-custodial wrapper that verifies prior-block ALPEN holdings for up to 60% fee reductions,
               credits real-yield cashback in WHYPE, USDC, and KNTQ to your claimable vault, and routes reserves into
               automated ALPEN supply burns.
             </p>
             <div className="mt-1 rounded-lg border border-zinc-800 bg-zinc-900/70 px-4 py-3 space-y-1.5 max-w-md">
-              <div className="text-xs text-zinc-500">Alpen contract address</div>
+              <div className="text-xs text-zinc-400">Alpen contract address</div>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-base sm:text-lg font-mono font-semibold text-zinc-100 tracking-wide truncate">
                   {alpenCa ?? 'N/A'}
