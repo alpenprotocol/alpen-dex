@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Check, Share2 } from 'lucide-react';
 import { useRabbyProtocol } from './hooks/useRabbyProtocol';
 import { HeroProtocolFlow } from './components/HeroProtocolFlow';
 import { PriceChartPanel } from './components/PriceChartPanel';
@@ -21,8 +20,6 @@ export default function App() {
   const [tierModalOpen, setTierModalOpen] = useState(false);
   const [docsModalOpen, setDocsModalOpen] = useState(false);
   const [docsTab, setDocsTab] = useState<DocsModalTab>('how-it-works');
-  const [copiedShare, setCopiedShare] = useState(false);
-
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
@@ -52,29 +49,6 @@ export default function App() {
     setDocsModalOpen(false);
     if (window.location.hash === '#whitepaper' || window.location.hash === '#how-it-works') {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
-  };
-
-  const handleShareSite = async () => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}`;
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Alpen — Elysium L2 DEX Utility Protocol',
-          text: 'Tiered fee-rebate and buyback-burn DEX router on Elysium L2 (HYPE).',
-          url: shareUrl,
-        });
-        return;
-      } catch {
-        // Fallback to clipboard copy if share sheet dismissed or blocked in iframe
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopiedShare(true);
-      setTimeout(() => setCopiedShare(false), 1800);
-    } catch {
-      setCopiedShare(false);
     }
   };
 
@@ -328,24 +302,24 @@ export default function App() {
               rel="noopener noreferrer"
               className="hover:text-zinc-300 transition-colors"
             >
-              Montra.xyz
+              Montra
             </a>
             <a
-              href={PROTOCOL_LINKS.explorerUrl}
+              href="https://x.com/Alpenprotocol"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-zinc-300 transition-colors"
             >
-              Explorer
+              X
             </a>
-            <button
-              type="button"
-              onClick={handleShareSite}
-              className="inline-flex items-center gap-1.5 text-zinc-300 hover:text-emerald-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            <a
+              href="https://github.com/alpenprotocol/alpen-dex"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-zinc-300 transition-colors"
             >
-              {copiedShare ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5" />}
-              <span>{copiedShare ? 'Share Link Copied' : 'Share Link'}</span>
-            </button>
+              GitHub
+            </a>
             </div>
           </div>
 

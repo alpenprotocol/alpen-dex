@@ -17,7 +17,7 @@ export const DEAD_ADDRESS = '0x000000000000000000000000000000000000dEaD';
 export const PROTOCOL_LINKS = {
   whitepaperUrl: '',
   howItWorksUrl: '',
-  montraLaunchpadUrl: 'https://montra.xyz',
+  montraLaunchpadUrl: 'https://montramarkets.xyz',
   explorerUrl: 'https://elyscan.live',
 };
 
