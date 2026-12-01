@@ -55,7 +55,7 @@ export function HeroProtocolFlow({
               swap fee discounts, pull-claim WHYPE and USDC rebates, and power automated buyback-and-burn loops without
               double-taxing 3/3 Montra pairs.
             </p>
-            <div className="flex items-center gap-2 text-xs font-mono">
+            <div className="flex items-center gap-1.5 text-[10px] font-mono tracking-wide">
               <span className="text-zinc-500">ALPEN</span>
               <span className="text-zinc-300">
                 {isConfiguredAddress(TOKEN_ADDRESS) ? TOKEN_ADDRESS : 'N/A'}
