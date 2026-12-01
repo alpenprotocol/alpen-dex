@@ -61,12 +61,13 @@ export function HeroProtocolFlow({
               Elysium L2 · Native HYPE · Montra 3/3 Compatible
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.12] text-zinc-50 text-balance">
-              Alpen Utility Router &amp; Fee Rebate Engine
+              Transparent router. Real-yield cashback.
             </h1>
             <p className="text-[15px] leading-relaxed text-zinc-400 max-w-xl">
-              A minimal, non-custodial execution layer on Elysium L2. Hold Alpen (ALPEN) utility tokens to unlock up to 60%
-              swap fee discounts, pull-claim WHYPE and USDC rebates, and power automated buyback-and-burn loops without
-              double-taxing 3/3 Montra pairs.
+              Every swap on Elysium L2 should account for where fees go before liquidity is touched. Alpen routes trades
+              through a non-custodial wrapper that verifies prior-block ALPEN holdings for up to 60% fee reductions,
+              credits real-yield cashback in WHYPE, USDC, and KNTQ to your claimable vault, and routes reserves into
+              automated ALPEN supply burns.
             </p>
             <div className="mt-1 rounded-lg border border-zinc-800 bg-zinc-900/70 px-4 py-3 space-y-1.5 max-w-md">
               <div className="text-xs text-zinc-500">Alpen contract address</div>
