@@ -57,9 +57,6 @@ export function HeroProtocolFlow({
         {/* Left: Editorial Hero Statement */}
         <div className="lg:col-span-5 flex flex-col justify-between space-y-6 py-2 rounded-2xl bg-[#05080A]/75 backdrop-blur-sm px-5 py-6 border border-white/5">
           <div className="space-y-4">
-            <div className="text-xs font-mono tracking-wider text-emerald-400">
-              Elysium L2 · Native HYPE · Montra 3/3 Compatible
-            </div>
             <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.12] text-zinc-50 text-balance">
               Transparent router. Real-yield cashback.
             </h1>
