@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
@@ -215,7 +216,7 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
         waiveWrapperFeeOnUtilityToken = true;
         utilityTransferTaxBps = 300;
 
-        uint256 unit = 10 ** uint256(utilityToken.decimals());
+        uint256 unit = 10 ** uint256(IERC20Metadata(montraUtilityToken_).decimals());
         // Default three Montra holding tiers, scaled to the token decimals.
         _discountTiers.push(DiscountTier({minBalance: 10_000 * unit, discountBps: 2_000})); // Tier 1: -20%
         _discountTiers.push(DiscountTier({minBalance: 50_000 * unit, discountBps: 4_000})); // Tier 2: -40%
