@@ -69,7 +69,7 @@ export function HeroProtocolFlow({
               <div className="text-xs text-zinc-400">Alpen contract address</div>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-base sm:text-lg font-mono font-semibold text-zinc-100 tracking-wide truncate">
-                  {alpenCa ?? 'N/A'}
+                  {alpenCa ?? 'Pre-launch'}
                 </span>
                 <button
                   type="button"
