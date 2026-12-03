@@ -143,7 +143,7 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
     // State Variables
     // -------------------------------------------------------------------------
 
-    IMontraUtilityToken public immutable utilityToken;
+    IMontraUtilityToken public utilityToken;
     IDexRouterSupportingFee public dexRouter;
     address public immutable wrappedHype;
     address public treasury;
@@ -197,6 +197,8 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
     error MinOutRequired();
     error TreasuryIsSelf();
     error EthTransferFailed();
+    error UtilityTokenAlreadySet();
+    error UtilityTokenNotSet();
 
     // -------------------------------------------------------------------------
     // Events
@@ -234,6 +236,7 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
     event BuybackOperatorUpdated(address indexed operator, bool allowed);
     event WaiveUtilityFeeUpdated(bool waived);
     event RouterLockSet();
+    event UtilityTokenSet(address indexed token);
     event UtilityTransferTaxUpdated(uint256 taxBps);
     event TierCheckpointed(address indexed trader, uint256 balance, uint256 blockNumber);
 
@@ -254,7 +257,7 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
 
     /**
      * @param initialOwner_ Protocol admin or multisig address.
-     * @param montraUtilityToken_ Utility token deployed from the montra.xyz factory.
+     * @param montraUtilityToken_ ALPEN token from the montra.xyz factory. Pass the zero address to deploy before launch, then call setUtilityToken once.
      * @param dexRouter_ Standard DEX router on Elysium L2 (\`WETH()\` returns WHYPE).
      * @param treasury_ Protocol treasury wallet.
      * @param baseFeeBps_ Base wrapper fee in bps (maximum 100 bps = 1%).
@@ -272,12 +275,9 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
         uint256 buybackShareBps_,
         uint256 treasuryShareBps_
     ) Ownable(initialOwner_) {
-        if (
-            initialOwner_ == address(0) ||
-            montraUtilityToken_ == address(0) ||
-            dexRouter_ == address(0) ||
-            treasury_ == address(0)
-        ) revert ZeroAddress();
+        if (initialOwner_ == address(0) || dexRouter_ == address(0) || treasury_ == address(0)) {
+            revert ZeroAddress();
+        }
         if (treasury_ == address(this)) revert TreasuryIsSelf();
 
         if (baseFeeBps_ > MAX_FEE_BPS) {
@@ -301,17 +301,16 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
         waiveWrapperFeeOnUtilityToken = true;
         utilityTransferTaxBps = 300;
 
-        uint256 unit = 10 ** uint256(IERC20Metadata(montraUtilityToken_).decimals());
-        // Default three Montra holding tiers, scaled to the token decimals.
-        _discountTiers.push(DiscountTier({minBalance: 10_000 * unit, discountBps: 2_000})); // Tier 1: -20%
-        _discountTiers.push(DiscountTier({minBalance: 50_000 * unit, discountBps: 4_000})); // Tier 2: -40%
-        _discountTiers.push(DiscountTier({minBalance: 250_000 * unit, discountBps: 6_000})); // Tier 3: -60%
+        if (montraUtilityToken_ != address(0)) {
+            _assignUtilityToken(montraUtilityToken_);
+        }
     }
 
     receive() external payable {}
 
     /// @notice Records the ALPEN balance for the fee tier. It applies only from the next block, so a same-transaction borrow cannot buy the discount.
     function checkpointTier() external {
+        if (address(utilityToken) == address(0)) revert UtilityTokenNotSet();
         uint256 balance = utilityToken.balanceOf(msg.sender);
         tierBalance[msg.sender] = balance;
         tierBalanceBlock[msg.sender] = block.number;
@@ -541,6 +540,7 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
         address[] calldata path,
         uint256 deadline
     ) external nonReentrant onlyBuybackOperator returns (uint256 burnedAmount) {
+        if (address(utilityToken) == address(0)) revert UtilityTokenNotSet();
         uint256 available = buybackReserves[tokenIn];
         if (available == 0) revert InsufficientBuybackReserve();
 
@@ -632,6 +632,12 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
         emit UtilityTransferTaxUpdated(taxBps);
     }
 
+    /// @notice Sets the ALPEN token once, after launch. Also writes the default holding tiers from the token decimals.
+    function setUtilityToken(address token) external onlyOwner {
+        if (address(utilityToken) != address(0)) revert UtilityTokenAlreadySet();
+        _assignUtilityToken(token);
+    }
+
     function setTreasury(address newTreasury) external onlyOwner {
         if (newTreasury == address(0)) revert ZeroAddress();
         if (newTreasury == address(this)) revert TreasuryIsSelf();
@@ -679,6 +685,18 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
     // -------------------------------------------------------------------------
     // Internal Helpers
     // -------------------------------------------------------------------------
+
+    function _assignUtilityToken(address token) internal {
+        if (token == address(0)) revert ZeroAddress();
+        utilityToken = IMontraUtilityToken(token);
+        if (_discountTiers.length == 0) {
+            uint256 unit = 10 ** uint256(IERC20Metadata(token).decimals());
+            _discountTiers.push(DiscountTier({minBalance: 10_000 * unit, discountBps: 2_000}));
+            _discountTiers.push(DiscountTier({minBalance: 50_000 * unit, discountBps: 4_000}));
+            _discountTiers.push(DiscountTier({minBalance: 250_000 * unit, discountBps: 6_000}));
+        }
+        emit UtilityTokenSet(token);
+    }
 
     function _collectToken(address tokenIn, uint256 amountIn) internal returns (uint256 actualReceived) {
         uint256 inBefore = IERC20(tokenIn).balanceOf(address(this));
