@@ -177,14 +177,12 @@ export function ProtocolDocsModal({
                   <section className="space-y-2">
                     <h4 className="text-sm font-semibold text-zinc-100">1. Executive Summary &amp; Abstract</h4>
                     <p className="text-xs leading-relaxed text-zinc-400">
-                      Alpen introduces a lightweight, non-custodial execution and fee-routing protocol layered directly
-                      above standard UniswapV2-compatible AMM liquidity pools on Elysium L2. Rather than fragmenting
-                      ecosystem depth into isolated orderbooks or proprietary AMM vaults, Alpen deploys a deterministic
-                      Solidity <span className="font-mono text-zinc-300">^0.8.24</span> intermediary router (
-                      <span className="font-mono text-zinc-300">DexFeeRouterWrapper.sol</span>) that evaluates trader
-                      balances of the <span className="font-mono text-zinc-300">ALPEN</span> utility token in real
-                      time and enforces transparent fee discounts, pull-payment cashback rebates, and automated
-                      buyback-and-burn reserves directly on-chain.
+                      Alpen is a non-custodial router on Elysium L2, in front of Uniswap V2-style pools. Solidity{' '}
+                      <span className="font-mono text-zinc-300">^0.8.24</span>{' '}
+                      <span className="font-mono text-zinc-300">DexFeeRouterWrapper.sol</span> reads the trader's{' '}
+                      <span className="font-mono text-zinc-300">ALPEN</span> balance, applies the fee discount, credits
+                      a pull-payment rebate, and keeps a buyback reserve on-chain. It does not open its own order book
+                      or its own AMM.
                     </p>
                   </section>
 
@@ -194,9 +192,8 @@ export function ProtocolDocsModal({
                       2. Problem Statement &amp; Elysium L2 Liquidity Dynamics
                     </h4>
                     <p className="text-xs leading-relaxed text-zinc-400">
-                      Emerging Layer 2 ecosystems powered by native gas tokens such as{' '}
-                      <span className="font-mono text-zinc-300">HYPE</span> on Elysium typically face three structural
-                      inefficiencies as on-chain spot volume accelerates:
+                      On Elysium, <span className="font-mono text-zinc-300">HYPE</span> is the gas token. Three things
+                      show up once spot volume grows:
                     </p>
                     <ul className="space-y-1.5 text-xs text-zinc-400 list-disc pl-4">
                       <li>
@@ -225,9 +222,8 @@ export function ProtocolDocsModal({
                       <div className="p-4 bg-[#11151C] border border-zinc-800 rounded-lg space-y-1.5">
                         <div className="text-xs font-mono text-emerald-400">VISION</div>
                         <p className="text-xs leading-relaxed text-zinc-300">
-                          To establish the canonical fee-efficiency and value-capture routing layer for Elysium L2—where
-                          non-custodial spot execution delivers centralized-grade fee competitiveness while keeping
-                          accounting, rebates, and supply deflation 100% verifiable on-chain.
+                          Run spot swaps on Elysium L2 without custody. The fee, the rebate, and the ALPEN burn stay
+                          on-chain, so anyone can check them.
                         </p>
                       </div>
                       <div className="p-4 bg-[#11151C] border border-zinc-800 rounded-lg space-y-1.5">
@@ -263,9 +259,9 @@ export function ProtocolDocsModal({
                           B. Native HYPE &amp; WHYPE Fee Velocity
                         </div>
                         <p className="text-xs leading-relaxed text-zinc-400">
-                          Native <span className="font-mono text-zinc-300">HYPE</span> swap fees wrap seamlessly into{' '}
-                          <span className="font-mono text-zinc-300">WHYPE</span>, anchoring rebates and buybacks in the
-                          ecosystem&apos;s primary gas and liquidity asset rather than illiquid reward points.
+                          The wrapper turns the <span className="font-mono text-zinc-300">HYPE</span> fee into{' '}
+                          <span className="font-mono text-zinc-300">WHYPE</span>. Rebates and buybacks are paid in that
+                          token, not in reward points.
                         </p>
                       </div>
                       <div className="p-3.5 space-y-1">
@@ -498,10 +494,9 @@ export function ProtocolDocsModal({
                       </p>
                       <p>
                         <span className="text-zinc-200 font-medium">Smart Contract, AMM &amp; Tax Risks:</span>{' '}
-                        Non-custodial interaction with Elysium L2 smart contracts, decentralized liquidity pools, and
-                        Montra.xyz 3/3 taxed tokens carries substantial risk—including undiscovered smart contract bugs,
-                        RPC outages, oracle or price impact slippage, network congestion, and irreversible 3% buy/sell
-                        transfer taxes deducted on-chain.
+                        Using Elysium L2 contracts, AMM pools, and Montra.xyz 3/3 tokens can lose funds. Bugs may be
+                        unknown. An RPC can fail. Slippage, congestion, and the on-chain 3% buy and sell tax are not
+                        reversed.
                       </p>
                       <p>
                         <span className="text-zinc-200 font-medium">Forward-Looking Roadmap Notice:</span> All

@@ -324,8 +324,8 @@ export default function App() {
           </div>
 
           <p className="pt-4 border-t border-zinc-800/60 text-[11px] leading-relaxed text-zinc-500">
-            Disclaimer: Non-custodial Elysium L2 interface provided &ldquo;as is&rdquo;; not financial advice—always
-            verify contract addresses and trading risks before signing.
+            Disclaimer: This is a non-custodial Elysium L2 interface, provided as is. It is not financial advice.
+            Check the contract address and the trade before you sign.
           </p>
         </div>
       </footer>

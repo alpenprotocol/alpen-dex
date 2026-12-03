@@ -9,55 +9,55 @@ interface RoadmapPhase {
 
 const ROADMAP_PHASES: RoadmapPhase[] = [
   {
-    phase: 'Phase 01',
+    phase: '1',
     timeframe: 'Q1 · Foundation',
     status: 'Current Focus',
     title: 'Core Router & Montra 3/3 Launch',
     summary:
       'Deploy ALPEN via the Montra.xyz factory and launch the non-custodial DexFeeRouterWrapper on Elysium L2 mainnet.',
     deliverables: [
-      'DexFeeRouterWrapper.sol deployment with 1.00% hard fee cap',
-      'Live ALPEN balanceOf() tier discounts (20% / 40% / 60%)',
-      'Anti-double-tax waiver & WHYPE/USDC pull-payment rebates',
+      'Deploy DexFeeRouterWrapper.sol with a 1.00% hard fee cap',
+      'Read ALPEN.balanceOf() for the 20%, 40%, and 60% fee tiers',
+      'Waive the wrapper fee on Montra 3/3 pairs, and pay WHYPE and USDC rebates by pull',
     ],
   },
   {
-    phase: 'Phase 02',
+    phase: '2',
     timeframe: 'Q2 · Automation',
     status: 'In Engineering',
     title: 'Keeper Automation & On-Chain Indexing',
     summary:
       'Automate buyback-and-burn reserve execution and replace static quotes with live Elysium RPC pool & event indexing.',
     deliverables: [
-      'Open-source buyback keeper with min-output slippage guards',
-      'Live SwapExecutedWithFee & RebateClaimed event indexer',
-      'Real-time AMM reserve pricing for HYPE, USDC, and ALPEN',
+      'Open-source buyback keeper with a minimum-output slippage check',
+      'Index SwapExecutedWithFee and RebateClaimed events',
+      'Price HYPE, USDC, and ALPEN from live AMM reserves',
     ],
   },
   {
-    phase: 'Phase 03',
+    phase: '3',
     timeframe: 'Q3 · Liquidity Expansion',
     status: 'Planned',
     title: 'Multi-Pool Routing & Montra Partner Registry',
     summary:
       'Expand wrapper routing across additional Elysium DEX pools while onboarding partner 3/3 launchpad tokens.',
     deliverables: [
-      'Multi-hop path routing across Elysium UniswapV2/V3 pools',
-      'Partner fee-waiver allowlist for vetted Montra.xyz tokens',
-      'EIP-2612 gasless permit approvals where supported by tokens',
+      'Route multi-hop paths across Elysium Uniswap V2 and V3 pools',
+      'Allowlist partner Montra.xyz tokens that skip the wrapper fee',
+      'Support EIP-2612 permit where the token implements it',
     ],
   },
   {
-    phase: 'Phase 04',
+    phase: '4',
     timeframe: 'Q4+ · Decentralization',
     status: 'Future',
     title: 'Security Audits, Timelock & Ecosystem SDK',
     summary:
       'Harden protocol administration under timelocked multisig governance and publish a lightweight routing SDK.',
     deliverables: [
-      'Independent third-party Solidity audit & public verification',
-      '48-hour Timelock + multisig control for router & fee setters',
-      'TypeScript quote & swap SDK for external Elysium dApps',
+      'Independent Solidity audit and public verification',
+      '48-hour timelock and a multisig for the router and fee setters',
+      'TypeScript quote and swap SDK for other Elysium apps',
     ],
   },
 ];
@@ -71,7 +71,7 @@ export function RoadmapSection() {
             Alpen Development Roadmap
           </h2>
           <p className="text-sm text-zinc-400">
-            Realistic engineering milestones for scaling fee-rebate routing and deflationary liquidity on Elysium L2.
+            What we plan to ship for the fee router and the ALPEN buyback on Elysium L2.
           </p>
         </div>
         <div className="text-xs font-mono text-emerald-400">Elysium L2 · Iterative Rollout</div>

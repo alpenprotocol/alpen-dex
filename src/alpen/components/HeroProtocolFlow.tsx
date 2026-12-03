@@ -58,13 +58,12 @@ export function HeroProtocolFlow({
         <div className="lg:col-span-5 flex flex-col justify-between space-y-6 py-2 rounded-2xl bg-[#05080A]/75 backdrop-blur-sm px-5 py-6 border border-white/5">
           <div className="space-y-4">
             <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.12] text-zinc-50 text-balance">
-              Transparent router. Real-yield cashback.
+              The wrapper fee is shown before the pool.
             </h1>
             <p className="text-[15px] leading-relaxed text-zinc-200 max-w-xl">
-              Every swap on Elysium L2 should account for where fees go before liquidity is touched. Alpen routes trades
-              through a non-custodial wrapper that verifies prior-block ALPEN holdings for up to 60% fee reductions,
-              credits real-yield cashback in WHYPE, USDC, and KNTQ to your claimable vault, and routes reserves into
-              automated ALPEN supply burns.
+              DexFeeRouterWrapper takes the fee before the swap reaches the pool. It reads your ALPEN balance from the
+              previous block and can cut that fee by up to 60%. You claim the rebate in WHYPE, USDC, or KNTQ. The
+              buyback share is spent to burn ALPEN.
             </p>
             <div className="mt-1 rounded-lg border border-zinc-800 bg-zinc-900/70 px-4 py-3 space-y-1.5 max-w-md">
               <div className="text-xs text-zinc-400">Alpen contract address</div>
