@@ -128,6 +128,16 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
         uint256 discountBps;
     }
 
+    /// @notice Fee numbers for one swap. Kept in memory so the swap functions stay under the stack limit.
+    struct FeeSplit {
+        uint256 swapAmountIn;
+        uint256 effectiveFeeBps;
+        uint256 discountBps;
+        uint256 rebateAmt;
+        uint256 buybackAmt;
+        uint256 treasuryAmt;
+    }
+
     // -------------------------------------------------------------------------
     // State Variables
     // -------------------------------------------------------------------------
@@ -222,7 +232,7 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
     event DiscountTiersUpdated(uint256 tierCount);
     event BuybackOperatorUpdated(address indexed operator, bool allowed);
     event WaiveUtilityFeeUpdated(bool waived);
-    event RouterLocked();
+    event RouterLockSet();
     event UtilityTransferTaxUpdated(uint256 taxBps);
     event TierCheckpointed(address indexed trader, uint256 balance, uint256 blockNumber);
 
@@ -420,41 +430,16 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
 
         address tokenIn = path[0];
         address tokenOut = path[path.length - 1];
-
-        uint256 inBefore = IERC20(tokenIn).balanceOf(address(this));
-        IERC20(tokenIn).safeTransferFrom(msg.sender, address(this), amountIn);
-        uint256 actualReceived = IERC20(tokenIn).balanceOf(address(this)) - inBefore;
-        if (actualReceived == 0) revert InvalidAmount();
-
-        bool isUtilitySwap = (tokenIn == address(utilityToken) || tokenOut == address(utilityToken));
-        (uint256 swapAmountIn, uint256 effectiveFeeBps, uint256 discountBps, uint256 rebateAmt, uint256 buybackAmt, uint256 treasuryAmt) =
-            _processAndSplitFee(msg.sender, tokenIn, actualReceived, isUtilitySwap);
-
-        uint256 outBefore = IERC20(tokenOut).balanceOf(to);
-        IERC20(tokenIn).forceApprove(address(dexRouter), swapAmountIn);
-        dexRouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(
-            swapAmountIn,
-            amountOutMin,
-            path,
-            to,
-            deadline
-        );
-        IERC20(tokenIn).forceApprove(address(dexRouter), 0);
-        amountOut = IERC20(tokenOut).balanceOf(to) - outBefore;
-
-        emit SwapExecutedWithFee(
+        uint256 actualReceived = _collectToken(tokenIn, amountIn);
+        FeeSplit memory split = _processAndSplitFee(
             msg.sender,
             tokenIn,
-            tokenOut,
             actualReceived,
-            swapAmountIn,
-            amountOut,
-            effectiveFeeBps,
-            discountBps,
-            rebateAmt,
-            buybackAmt,
-            treasuryAmt
+            tokenIn == address(utilityToken) || tokenOut == address(utilityToken)
         );
+
+        amountOut = _swapTokensOut(tokenIn, split.swapAmountIn, amountOutMin, path, to, deadline);
+        _emitSwap(tokenIn, tokenOut, actualReceived, amountOut, split);
     }
 
     /**
@@ -472,46 +457,9 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
         if (to == address(0) || to == address(this)) revert InvalidRecipient();
 
         address tokenOut = path[path.length - 1];
-        (, uint256 discountBps, uint256 effectiveFeeBps) = getTraderFeeProfile(msg.sender);
-
-        if (waiveWrapperFeeOnUtilityToken && tokenOut == address(utilityToken)) {
-            effectiveFeeBps = 0;
-        }
-
-        uint256 totalFee = (msg.value * effectiveFeeBps) / BPS_DENOMINATOR;
-        uint256 swapValue = msg.value - totalFee;
-
-        uint256 rebateAmt;
-        uint256 buybackAmt;
-        uint256 treasuryAmt;
-
-        if (totalFee > 0) {
-            IWrappedHype(wrappedHype).deposit{value: totalFee}();
-            (rebateAmt, buybackAmt, treasuryAmt) = _allocateSplitAmounts(msg.sender, wrappedHype, totalFee);
-        }
-
-        uint256 outBefore = IERC20(tokenOut).balanceOf(to);
-        dexRouter.swapExactETHForTokensSupportingFeeOnTransferTokens{value: swapValue}(
-            amountOutMin,
-            path,
-            to,
-            deadline
-        );
-        amountOut = IERC20(tokenOut).balanceOf(to) - outBefore;
-
-        emit SwapExecutedWithFee(
-            msg.sender,
-            wrappedHype,
-            tokenOut,
-            msg.value,
-            swapValue,
-            amountOut,
-            effectiveFeeBps,
-            discountBps,
-            rebateAmt,
-            buybackAmt,
-            treasuryAmt
-        );
+        FeeSplit memory split = _splitNativeFee(msg.sender, tokenOut, msg.value);
+        amountOut = _swapHypeOut(split.swapAmountIn, amountOutMin, path, to, deadline);
+        _emitSwap(wrappedHype, tokenOut, msg.value, amountOut, split);
     }
 
     /**
@@ -529,43 +477,16 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
         if (to == address(0) || to == address(this)) revert InvalidRecipient();
 
         address tokenIn = path[0];
-
-        uint256 inBefore = IERC20(tokenIn).balanceOf(address(this));
-        IERC20(tokenIn).safeTransferFrom(msg.sender, address(this), amountIn);
-        uint256 actualReceived = IERC20(tokenIn).balanceOf(address(this)) - inBefore;
-        if (actualReceived == 0) revert InvalidAmount();
-
-        bool isUtilitySwap = (tokenIn == address(utilityToken));
-        (uint256 swapAmountIn, uint256 effectiveFeeBps, uint256 discountBps, uint256 rebateAmt, uint256 buybackAmt, uint256 treasuryAmt) =
-            _processAndSplitFee(msg.sender, tokenIn, actualReceived, isUtilitySwap);
-
-        uint256 hypeBefore = address(this).balance;
-        IERC20(tokenIn).forceApprove(address(dexRouter), swapAmountIn);
-        dexRouter.swapExactTokensForETHSupportingFeeOnTransferTokens(
-            swapAmountIn,
-            amountOutMin,
-            path,
-            address(this),
-            deadline
-        );
-        IERC20(tokenIn).forceApprove(address(dexRouter), 0);
-        amountOut = address(this).balance - hypeBefore;
-        (bool sent,) = to.call{value: amountOut}("");
-        if (!sent) revert EthTransferFailed();
-
-        emit SwapExecutedWithFee(
+        uint256 actualReceived = _collectToken(tokenIn, amountIn);
+        FeeSplit memory split = _processAndSplitFee(
             msg.sender,
             tokenIn,
-            wrappedHype,
             actualReceived,
-            swapAmountIn,
-            amountOut,
-            effectiveFeeBps,
-            discountBps,
-            rebateAmt,
-            buybackAmt,
-            treasuryAmt
+            tokenIn == address(utilityToken)
         );
+
+        amountOut = _swapToHype(tokenIn, split.swapAmountIn, amountOutMin, path, to, deadline);
+        _emitSwap(tokenIn, wrappedHype, actualReceived, amountOut, split);
     }
 
     // -------------------------------------------------------------------------
@@ -701,7 +622,7 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
 
     function lockRouter() external onlyOwner {
         routerLocked = true;
-        emit RouterLocked();
+        emit RouterLockSet();
     }
 
     function setUtilityTransferTaxBps(uint256 taxBps) external onlyOwner {
@@ -758,33 +679,134 @@ contract DexFeeRouterWrapper is Ownable, ReentrancyGuard {
     // Internal Helpers
     // -------------------------------------------------------------------------
 
+    function _collectToken(address tokenIn, uint256 amountIn) internal returns (uint256 actualReceived) {
+        uint256 inBefore = IERC20(tokenIn).balanceOf(address(this));
+        IERC20(tokenIn).safeTransferFrom(msg.sender, address(this), amountIn);
+        actualReceived = IERC20(tokenIn).balanceOf(address(this)) - inBefore;
+        if (actualReceived == 0) revert InvalidAmount();
+    }
+
+    function _swapTokensOut(
+        address tokenIn,
+        uint256 swapAmountIn,
+        uint256 amountOutMin,
+        address[] calldata path,
+        address to,
+        uint256 deadline
+    ) internal returns (uint256 amountOut) {
+        address tokenOut = path[path.length - 1];
+        uint256 outBefore = IERC20(tokenOut).balanceOf(to);
+        IERC20(tokenIn).forceApprove(address(dexRouter), swapAmountIn);
+        dexRouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(
+            swapAmountIn,
+            amountOutMin,
+            path,
+            to,
+            deadline
+        );
+        IERC20(tokenIn).forceApprove(address(dexRouter), 0);
+        amountOut = IERC20(tokenOut).balanceOf(to) - outBefore;
+    }
+
+    function _swapHypeOut(
+        uint256 swapValue,
+        uint256 amountOutMin,
+        address[] calldata path,
+        address to,
+        uint256 deadline
+    ) internal returns (uint256 amountOut) {
+        address tokenOut = path[path.length - 1];
+        uint256 outBefore = IERC20(tokenOut).balanceOf(to);
+        dexRouter.swapExactETHForTokensSupportingFeeOnTransferTokens{value: swapValue}(
+            amountOutMin,
+            path,
+            to,
+            deadline
+        );
+        amountOut = IERC20(tokenOut).balanceOf(to) - outBefore;
+    }
+
+    function _swapToHype(
+        address tokenIn,
+        uint256 swapAmountIn,
+        uint256 amountOutMin,
+        address[] calldata path,
+        address to,
+        uint256 deadline
+    ) internal returns (uint256 amountOut) {
+        uint256 hypeBefore = address(this).balance;
+        IERC20(tokenIn).forceApprove(address(dexRouter), swapAmountIn);
+        dexRouter.swapExactTokensForETHSupportingFeeOnTransferTokens(
+            swapAmountIn,
+            amountOutMin,
+            path,
+            address(this),
+            deadline
+        );
+        IERC20(tokenIn).forceApprove(address(dexRouter), 0);
+        amountOut = address(this).balance - hypeBefore;
+        (bool sent,) = to.call{value: amountOut}("");
+        if (!sent) revert EthTransferFailed();
+    }
+
+    function _splitNativeFee(address trader, address tokenOut, uint256 valueIn)
+        internal
+        returns (FeeSplit memory split)
+    {
+        (, split.discountBps, split.effectiveFeeBps) = getTraderFeeProfile(trader);
+        if (waiveWrapperFeeOnUtilityToken && tokenOut == address(utilityToken)) {
+            split.effectiveFeeBps = 0;
+        }
+
+        uint256 totalFee = (valueIn * split.effectiveFeeBps) / BPS_DENOMINATOR;
+        split.swapAmountIn = valueIn - totalFee;
+        if (totalFee > 0) {
+            IWrappedHype(wrappedHype).deposit{value: totalFee}();
+            (split.rebateAmt, split.buybackAmt, split.treasuryAmt) =
+                _allocateSplitAmounts(trader, wrappedHype, totalFee);
+        }
+    }
+
+    function _emitSwap(
+        address tokenIn,
+        address tokenOut,
+        uint256 amountIn,
+        uint256 amountOut,
+        FeeSplit memory split
+    ) internal {
+        emit SwapExecutedWithFee(
+            msg.sender,
+            tokenIn,
+            tokenOut,
+            amountIn,
+            split.swapAmountIn,
+            amountOut,
+            split.effectiveFeeBps,
+            split.discountBps,
+            split.rebateAmt,
+            split.buybackAmt,
+            split.treasuryAmt
+        );
+    }
+
     function _processAndSplitFee(
         address trader,
         address tokenIn,
         uint256 actualReceivedIn,
         bool isUtilitySwap
-    )
-        internal
-        returns (
-            uint256 swapAmountIn,
-            uint256 effectiveFeeBps,
-            uint256 discountBps,
-            uint256 rebateAmt,
-            uint256 buybackAmt,
-            uint256 treasuryAmt
-        )
-    {
-        (, discountBps, effectiveFeeBps) = getTraderFeeProfile(trader);
+    ) internal returns (FeeSplit memory split) {
+        (, split.discountBps, split.effectiveFeeBps) = getTraderFeeProfile(trader);
 
         if (waiveWrapperFeeOnUtilityToken && isUtilitySwap) {
-            effectiveFeeBps = 0;
+            split.effectiveFeeBps = 0;
         }
 
-        uint256 totalFee = (actualReceivedIn * effectiveFeeBps) / BPS_DENOMINATOR;
-        swapAmountIn = actualReceivedIn - totalFee;
+        uint256 totalFee = (actualReceivedIn * split.effectiveFeeBps) / BPS_DENOMINATOR;
+        split.swapAmountIn = actualReceivedIn - totalFee;
 
         if (totalFee > 0) {
-            (rebateAmt, buybackAmt, treasuryAmt) = _allocateSplitAmounts(trader, tokenIn, totalFee);
+            (split.rebateAmt, split.buybackAmt, split.treasuryAmt) =
+                _allocateSplitAmounts(trader, tokenIn, totalFee);
         }
     }
 
