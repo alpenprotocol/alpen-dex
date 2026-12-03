@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Check, Copy, ExternalLink, Flame, Layers, Shield, Wallet } from 'lucide-react';
 import { AnimatedNumber } from './AnimatedNumber';
-import { PROTOCOL_LINKS, TOKEN_ADDRESS, isConfiguredAddress } from '../config/protocolConfig';
+import { PROTOCOL_LINKS, TOKEN_ADDRESS, ALPEN_TOTAL_SUPPLY, isConfiguredAddress } from '../config/protocolConfig';
 
 interface HeroProtocolFlowProps {
   totalVolumeUsd: number | null;
@@ -80,6 +80,10 @@ export function HeroProtocolFlow({
                   {copiedCa ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedCa ? 'Copied' : 'Copy'}</span>
                 </button>
+              </div>
+              <div className="pt-2 mt-1 border-t border-zinc-800 text-xs text-zinc-400">Total supply</div>
+              <div className="font-mono text-base font-semibold text-zinc-100">
+                {ALPEN_TOTAL_SUPPLY.toLocaleString('en-US')} ALPEN
               </div>
             </div>
           </div>

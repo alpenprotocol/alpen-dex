@@ -13,6 +13,9 @@ export const USDC_ADDRESS = '0x0000000000000000000000000000000000000000';
 export const KNTQ_ADDRESS = '0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0';
 export const DEAD_ADDRESS = '0x000000000000000000000000000000000000dEaD';
 
+/** Whole tokens. ALPEN launches at this supply. Tiers in the wrapper are token amounts, not a percent of this. */
+export const ALPEN_TOTAL_SUPPLY = 1_000_000_000;
+
 // Protocol documentation & ecosystem links (leave whitepaperUrl/howItWorksUrl empty to use built-in deep links)
 export const PROTOCOL_LINKS = {
   whitepaperUrl: '',
