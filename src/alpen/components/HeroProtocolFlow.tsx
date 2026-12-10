@@ -66,11 +66,8 @@ export function HeroProtocolFlow({
               buyback share is spent to burn ALPEN.
             </p>
             <div className="mt-1 rounded-lg border border-zinc-800 bg-zinc-900/70 px-4 py-3 space-y-1.5 max-w-md">
-              <div className="text-xs text-zinc-400">Alpen contract address</div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-base sm:text-lg font-mono font-semibold text-zinc-100 tracking-wide truncate">
-                  {alpenCa ?? 'Pre-launch'}
-                </span>
+                <div className="text-xs text-zinc-400">Alpen contract address</div>
                 <button
                   type="button"
                   onClick={copyAlpenCa}
@@ -80,6 +77,9 @@ export function HeroProtocolFlow({
                   {copiedCa ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedCa ? 'Copied' : 'Copy'}</span>
                 </button>
+              </div>
+              <div className="font-mono text-[13px] leading-snug font-medium text-zinc-100 break-all">
+                {alpenCa ?? 'Pre-launch'}
               </div>
               <div className="pt-2 mt-1 border-t border-zinc-800 text-xs text-zinc-400">Total supply</div>
               <div className="font-mono text-base font-semibold text-zinc-100">
