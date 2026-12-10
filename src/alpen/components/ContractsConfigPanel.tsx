@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
 import {
   ELYSIUM_CHAIN_ID,
+  KNTQ_ADDRESS,
   ROUTER_WRAPPER_ADDRESS,
   RPC_URL,
   TOKEN_ADDRESS,
+  USDC_ADDRESS,
+  WHYPE_ADDRESS,
   isConfiguredAddress,
 } from '../config/protocolConfig';
 import { CONTRACT_FILES } from '../data/contractsData';
@@ -39,14 +42,29 @@ export function ContractsConfigPanel() {
 
   const configRows = [
     {
-      label: 'TOKEN_ADDRESS (Montra Factory)',
+      label: 'ALPEN token',
       value: TOKEN_ADDRESS,
       configured: isConfiguredAddress(TOKEN_ADDRESS),
     },
     {
-      label: 'ROUTER_WRAPPER_ADDRESS',
+      label: 'DexFeeRouterWrapper',
       value: ROUTER_WRAPPER_ADDRESS,
       configured: isConfiguredAddress(ROUTER_WRAPPER_ADDRESS),
+    },
+    {
+      label: 'WHYPE',
+      value: WHYPE_ADDRESS,
+      configured: isConfiguredAddress(WHYPE_ADDRESS),
+    },
+    {
+      label: 'USDC',
+      value: USDC_ADDRESS,
+      configured: isConfiguredAddress(USDC_ADDRESS),
+    },
+    {
+      label: 'KNTQ',
+      value: KNTQ_ADDRESS,
+      configured: isConfiguredAddress(KNTQ_ADDRESS),
     },
     {
       label: 'RPC_URL (Elysium L2)',
@@ -68,8 +86,7 @@ export function ContractsConfigPanel() {
             Deployment Config &amp; Smart Contracts
           </h2>
           <p className="text-sm text-zinc-400">
-            Update <span className="font-mono text-zinc-200">/src/config/protocolConfig.ts</span> with your deployed
-            addresses and ABI endpoints to switch Alpen to live on-chain execution.
+            Official Elysium addresses. ALPEN is the utility token. DexFeeRouterWrapper is the deployed router.
           </p>
         </div>
 

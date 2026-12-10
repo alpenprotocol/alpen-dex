@@ -1,8 +1,5 @@
-// ============================================================================
 // ALPEN — ELYSIUM L2 PROTOCOL CONFIGURATION
-// Replace the placeholder addresses and RPC URL below after deploying your
-// Montra utility token and DexFeeRouterWrapper contract on Elysium L2.
-// ============================================================================
+// Official mainnet addresses. ALPEN is live. DexFeeRouterWrapper.utilityToken is this token.
 
 export const TOKEN_ADDRESS = '0x64968C753e069b4621b3EaFF74637EF1E79c8284';
 export const ROUTER_WRAPPER_ADDRESS = '0xD7Fbb7243c057b9BD67Eb9B945a6806211ed147F';

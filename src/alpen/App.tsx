@@ -9,7 +9,7 @@ import { RoadmapSection } from './components/RoadmapSection';
 import { AlpineBackdrop } from './components/AlpineBackdrop';
 import { TierBenefitsModal } from './components/TierBenefitsModal';
 import { ProtocolDocsModal, type DocsModalTab } from './components/ProtocolDocsModal';
-import { PROTOCOL_LINKS } from './config/protocolConfig';
+import { KNTQ_ADDRESS, PROTOCOL_LINKS, ROUTER_WRAPPER_ADDRESS, TOKEN_ADDRESS, USDC_ADDRESS, WHYPE_ADDRESS } from './config/protocolConfig';
 
 function shortenAddress(address: string): string {
   return `${address.slice(0, 6)}...${address.slice(-4)}`;
@@ -321,6 +321,14 @@ export default function App() {
               GitHub
             </a>
             </div>
+          </div>
+
+          <div className="grid gap-1 font-mono text-[11px] text-zinc-400 break-all">
+            <div>ALPEN {TOKEN_ADDRESS}</div>
+            <div>DexFeeRouterWrapper {ROUTER_WRAPPER_ADDRESS}</div>
+            <div>WHYPE {WHYPE_ADDRESS}</div>
+            <div>USDC {USDC_ADDRESS}</div>
+            <div>KNTQ {KNTQ_ADDRESS}</div>
           </div>
 
           <p className="pt-4 border-t border-zinc-800/60 text-[11px] leading-relaxed text-zinc-500">

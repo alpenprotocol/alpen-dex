@@ -375,10 +375,17 @@ export function ProtocolDocsModal({
                       6. Tokenomics, Holding Tiers &amp; Mathematical Fee Specification
                     </h4>
                     <p className="text-xs leading-relaxed text-zinc-400">
-                      The <span className="font-mono text-zinc-300">ALPEN</span> utility token launches with a total supply of
-                      1,000,000,000. It is deployed via <span className="font-mono text-zinc-300">montra.xyz</span> with
-                      a native 3/3 transfer tax. Inside{' '}
-                      <span className="font-mono text-zinc-300">DexFeeRouterWrapper</span>, holding{' '}
+                      The <span className="font-mono text-zinc-300">ALPEN</span> utility token is live with a total supply of
+                      1,000,000,000. Contract:{' '}
+                      <span className="font-mono text-zinc-300 break-all">
+                        0x64968C753e069b4621b3EaFF74637EF1E79c8284
+                      </span>
+                      . Router wrapper:{' '}
+                      <span className="font-mono text-zinc-300 break-all">
+                        0xD7Fbb7243c057b9BD67Eb9B945a6806211ed147F
+                      </span>
+                      . It was deployed via <span className="font-mono text-zinc-300">montra.xyz</span> with a native 3/3
+                      transfer tax. Inside <span className="font-mono text-zinc-300">DexFeeRouterWrapper</span>, holding{' '}
                       <span className="font-mono text-zinc-300">ALPEN</span> unlocks progressive fee reductions on all
                       standard pairs (<span className="font-mono text-zinc-300">HYPE ↔ USDC</span>, etc.): Standard (0
                       ALPEN → 0% discount), Bronze (10,000 ALPEN → 20% discount), Silver (50,000 ALPEN → 40% discount),
