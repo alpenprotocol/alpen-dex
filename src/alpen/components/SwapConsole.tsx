@@ -131,7 +131,7 @@ export function SwapConsole({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
           <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-50">
-            Interactive Swap &amp; Tier Rebate Simulator
+            {isLiveMode ? 'Swap' : 'Swap preview'}
           </h2>
           <p className="text-sm text-zinc-400">
             Reads live ALPEN token holdings via <span className="font-mono text-zinc-300">balanceOf()</span>, calculates
